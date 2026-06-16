@@ -1,28 +1,36 @@
-## Getting Started
+# 💻 DeployLite Frontend (Web)
 
-First, run the development server:
+This is the Next.js frontend application for **DeployLite**. It provides a dashboard interface for users to sign up, manage teams, register projects, configure custom domains, set environment variables, and review application deployments.
 
+---
+
+## 🛠️ Tech Stack & Styling
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
+- **State Management**: React Context (`UserContext`)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+
+---
+
+## 🚀 Getting Started
+
+### 1. Install Dependencies
+If you haven't installed dependencies at the root workspace, run:
 ```bash
-yarn dev
+npm install
 ```
 
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
+### 2. Run the Development Server
+To run the web application individually:
+```bash
+npm run dev
+```
+By default, the server runs on **port 3001** to avoid conflicts with the backend API. Open [http://localhost:3001](http://localhost:3001) in your browser to view the application.
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-To create [API routes](https://nextjs.org/docs/app/building-your-application/routing/router-handlers) add an `api/` directory to the `app/` directory with a `route.ts` file. For individual endpoints, create a subfolder in the `api` directory, like `api/hello/route.ts` would map to [http://localhost:3001/api/hello](http://localhost:3001/api/hello).
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn/foundations/about-nextjs) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_source=github.com&utm_medium=referral&utm_campaign=turborepo-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## 📂 Project Structure
+- `app/`: Next.js App Router folders containing components and pages for `login`, `register`, `forgot-password`, `dashboard`, and the public landing page.
+- `context/`: Application-wide react contexts (e.g. `UserContext` for login state).
+- `lib/`: Shared utilities including API client helpers (`api.ts`) and cookies handlers (`cookies.ts`).
+- `public/`: Static resources like icons and images.
