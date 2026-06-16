@@ -1,0 +1,134 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  DEVELOPER
+  VIEWER
+}
+
+enum DeploymentStatus {
+  QUEUED
+  BUILDING
+  READY
+  FAILED
+}
+
+enum Plan {
+  STARTER
+  AGENCY
+  PRO
+}
+
+model User {
+  id            String       @id @default(uuid())
+  email         String       @unique
+  password      String?      // Optional for social logins
+  googleId      String?      @unique
+  githubId      String?      @unique
+  name          String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  memberships   TeamMember[]
+}
+
+model Team {
+  id          String       @id @default(uuid())
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  members     TeamMember[]
+  projects    Project[]
+  billing     Billing?
+}
+
+model TeamMember {
+  id        String   @id @default(uuid())
+  teamId    String
+  userId    String
+  role      Role     @default(VIEWER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  name        String
+  repoName    String        // e.g. "username/saas-dashboard"
+  repoId      Int           // GitHub repository ID
+  framework   String        // e.g. "Next.js", "Vite"
+  liveUrl     String?       // e.g. "my-app.deploylite.app"
+  teamId      String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  team        Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  variables   EnvironmentVariable[]
+  deployments Deployment[]
+  domains     Domain[]
+}
+
+model EnvironmentVariable {
+  id        String   @id @default(uuid())
+  key       String
+  value     String
+  projectId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, key])
+}
+
+model Deployment {
+  id          String           @id @default(uuid())
+  status      DeploymentStatus @default(QUEUED)
+  buildLogs   String?          // Store logs or link to S3
+  commitHash  String?
+  commitMsg   String?
+  projectId   String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Domain {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  verified    Boolean  @default(false)
+  sslIssued   Boolean  @default(false)
+  projectId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Billing {
+  id                   String   @id @default(uuid())
+  teamId               String   @unique
+  plan                 Plan     @default(STARTER)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  status               String   @default("active") // active, trialing, past_due, canceled
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  team                 Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
